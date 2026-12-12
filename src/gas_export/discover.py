@@ -59,7 +59,13 @@ def script_id_from_url(url):
     if parsed.hostname != "script.google.com":
         return None
     m = _PROJECT_RE.search(parsed.path) or _DOC_RE.search(parsed.path)
-    return m.group(1) if m else None
+    if not m:
+        return None
+    # '/home/projects/create' is the transient new-project URL, not an ID;
+    # the real Script ID appears only after the project creation redirect.
+    if m.group(1) == "create":
+        return None
+    return m.group(1)
 
 
 FOLDER_MIME = "application/vnd.google-apps.folder"
